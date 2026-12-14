@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a reproducible problem with the CLI, web console or relay.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use the [private form](https://github.com/XuCpeng/keydock/security/advisories/new) for security issues.
+        Use temporary test data. Omit credentials, owner files, private keys, addresses and production logs.
+  - type: input
+    id: environment
+    attributes:
+      label: KeyDock version, OS and deployment method
+      placeholder: v0.1.1, Debian 12, Docker Compose
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce with temporary data
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
