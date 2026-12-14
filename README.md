@@ -1,5 +1,7 @@
 # KeyDock
 
+[![CI](https://github.com/XuCpeng/keydock/actions/workflows/ci.yml/badge.svg)](https://github.com/XuCpeng/keydock/actions/workflows/ci.yml) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+
 **Manage SSH public keys in one place. Keep signing authority off the web server.**
 
 [中文指南](docs/zh-CN.md) · [Operations](docs/operations.md) · [Trust model](SECURITY.md) · [Releases](https://github.com/XuCpeng/keydock/releases)
@@ -11,7 +13,7 @@ KeyDock is a small self-hosted SSH access manager for an individual operator wit
 ## How a change travels
 
 1. The bilingual web console saves a **draft** in SQLite. An administrator token alone cannot sign it.
-2. The local CLI computes a per-account diff against its last signed policy. Check the device fingerprints through a separate channel. A SHA-256 confirmation binds your decision to this draft and local revision.
+2. The local CLI computes a per-account diff against the local archive for the relay’s current sequence. Check the device fingerprints through a separate channel. A SHA-256 confirmation binds your decision to the draft, local sequence and relay sequence.
 3. The CLI signs a separate Ed25519 snapshot for each target. The server stores and distributes these snapshots. A node receives only its own feed.
 4. A short-lived sync process checks the pinned key, target, sequence, time window and existing file. It atomically replaces one dedicated file and reports the applied digest. OpenSSH reads local files even if the relay goes down.
 
@@ -49,6 +51,10 @@ keydock sync ./node-web-01.json ./managed/deploy
 ```
 
 Refresh the console to see the receipt. For a real machine, transfer the node file privately and follow the [OpenSSH integration and recovery procedure](docs/operations.md). KeyDock never edits sshd_config automatically.
+
+## Recovering an interrupted publish
+
+Run `keydock status ./owner` to compare signer and relay sequences. Use `keydock retry ./owner` to resend the same signed release. If the draft changed, review it again. Export a binding only after delivery succeeds. See [upgrade and recovery](docs/operations.md#upgrading-from-010).
 
 ## Revoking a device
 

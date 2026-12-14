@@ -16,6 +16,12 @@ The signer signs the exact UTF-8 JSON payload bytes prefixed by ASCII `keydock/m
 
 A new write permits 300 seconds of future clock skew and a seven-day first-apply window. That window does not expire previously installed grants. The existing authenticated file doubles as a high-water mark. Equal releases are idempotent, conflicting or lower releases fail. The node writes a private temporary file, sets its final public-key permissions, syncs, atomically installs, syncs the parent and checks the result before reporting. A receipt describes the file, not a successful login. The relay's recent activity list is not an immutable audit log.
 
+## Local state and delivery
+
+Protect the complete signing directory, including release archives. Review uses the archived policy matching the sequence reported by the relay. A sequence below the last recorded acknowledgement blocks review. Acknowledgement only confirms a successful HTTP response. Verify the actual target separately. A compromised relay can lie about delivery.
+
+Secret files must belong to the invoking user and grant no permissions to group or others. Keep all parent directories under trusted control. Use separate paths for bootstrap credentials, managed files and emergency access.
+
 ## Reporting
 
-Use the repository's **Security → Report a vulnerability** form for sensitive reports. Do not include tokens, signing material, infrastructure details or private logs in public issues.
+Use the repository's [private vulnerability report](https://github.com/XuCpeng/keydock/security/advisories/new) form for sensitive reports. Do not include tokens, signing material, infrastructure details or private logs in public issues.

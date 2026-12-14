@@ -94,3 +94,12 @@ The timer starts after boot and runs about every five minutes with jitter. No au
 - **Upgrade.** Keep the database, trust file and signing directory. Back up, replace the binary or rebuild the image, restart, then check health, authenticated state, policy versions and a real node receipt. To roll back use the prior binary and compatible DB. Never roll back a managed file to undo a release. Sign a higher sequence.
 - **Reinstall.** If a node loses its managed file, investigate why. Obtain the latest export from the trusted signer first. Do not reuse an old bootstrap file. The sequence fence lives on disk, so a complete disk rollback requires independent recovery.
 - **Uninstall.** Verify emergency access first, disable the timer and restore the prior effective SSH configuration. Test new sessions after reload. Only then remove dedicated files and credentials. Stopping the web server alone does not revoke access.
+
+## Upgrading from 0.1.0
+
+1. Pause edits and publishes. Compare the signer and relay sequences with `keydock status OWNER`. Resolve pending delivery first. Back up the complete owner directory, trust file and SQLite database as described above.
+2. Check that owner.json, release archives and node credentials are private regular files owned by the invoking user (mode 0600). The signer and managed output directories must belong to that user and deny group and other writes. Use root ownership for the supplied service template.
+3. Restart a single relay with the existing trust file and database. Startup validates keys and signed releases, builds the feed index and imports inline receipts in one transaction. If validation fails, retain the original backup and inspect the old state using an isolated copy. Do not initialize a replacement owner.
+4. Upgrade the signer, rerun status and regenerate any pending review digest. Legacy owner files need a reachable relay on export until the next successful retry or publish. Update nodes without repeating bootstrap. Verify a new receipt and test recovery access.
+
+The signed v1 bytes and installed files remain compatible. Never run mixed relay versions against one database. If preflight fails before new writes, restore the matching database backup and prior relay. After any new publish, preserve the highest counter and recover forward.
