@@ -10,7 +10,7 @@ KeyDock 用一个网页管理多台电脑和手机的 SSH 公钥。登录时仍�
 
 ## 第一次试用
 
-下载 [Release](https://github.com/XuCpeng/keydock/releases) 中匹配系统的压缩包并核对 SHA256SUMS。也可以在仓库根目录使用 Rust 1.86 或以上版本执行 `cargo build --release --locked`。以下假定 keydock 已在 PATH 内。
+下载 [Release](https://github.com/XuCpeng/keydock/releases) 中匹配系统的压缩包并核对 SHA256SUMS。也可以在仓库根目录使用 Rust 1.89 或以上版本执行 `cargo build --release --locked`。以下假定 keydock 已在 PATH 内。
 
 ```sh
 keydock init "$HOME/keydock-owner" http://127.0.0.1:8787

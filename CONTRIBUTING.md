@@ -1,6 +1,6 @@
 # Contributing
 
-Use a clean checkout with Rust 1.86, rustfmt, Clippy, a C compiler and Python 3. Linux integration tests need OpenSSH client and server packages, a usable unprivileged login and a private home directory. Tests launch two temporary sshd processes on 127.0.0.1 with isolated host keys, no forwarding and a forced true command. No system sshd configuration is edited.
+Use a clean checkout with Rust 1.89, rustfmt, Clippy, a C compiler and Python 3. Linux integration tests need OpenSSH client and server packages, a usable unprivileged login and a private home directory. Tests launch two temporary sshd processes on 127.0.0.1 with isolated host keys, no forwarding and a forced true command. No system sshd configuration is edited.
 
 ```sh
 cargo fmt --check

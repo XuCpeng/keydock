@@ -19,7 +19,7 @@ A **target** is one fixed host ID and Linux login. Use unique IDs across your in
 
 ## Quick start
 
-Download a matching binary from [Releases](https://github.com/XuCpeng/keydock/releases) and check SHA256SUMS, or use Rust 1.86+ with a C compiler.
+Download a matching binary from [Releases](https://github.com/XuCpeng/keydock/releases) and check SHA256SUMS, or use Rust 1.89+ with a C compiler.
 
 ```sh
 cargo build --release --locked
