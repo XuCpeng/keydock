@@ -67,6 +67,16 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
                 page.get_by_text("取消全选", exact=True).click()
                 page.click("#save")
                 page.wait_for_selector("#release .warning")
+                # A legal target ID can also be a property of Object.prototype.
+                page.click("#addHost")
+                page.locator("#fields input").nth(0).fill("constructor")
+                page.locator("#fields input").nth(1).fill("deploy")
+                page.click("#save")
+                page.get_by_text("deploy @ constructor", exact=True).wait_for()
+                with page.expect_response(url + "/v1/state"):
+                    page.click("#refresh")
+                page.wait_for_selector("#refresh:enabled")
+                page.get_by_text("deploy @ constructor", exact=True).wait_for()
             page.click("#logout")
             page.wait_for_selector("#login")
             assert not errors, errors

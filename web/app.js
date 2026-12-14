@@ -55,8 +55,12 @@ async function refresh() {
   $('refresh').disabled = true;
   $('login').querySelector('button').disabled = true;
   try {
+    const previous = state?.draft;
     const next = await request('state');
-    if ($('dialog').open || $('save').disabled) return;
+    // An editor can open, save and close while this request is in flight.
+    if ($('dialog').open || $('save').disabled || state?.draft !== previous) return;
+    // Target IDs such as "constructor" are valid. Only actual receipts count.
+    next.reports = Object.assign(Object.create(null), next.reports);
     state = next;
     loadedAt = Date.now();
     $('gate').hidden = true;
