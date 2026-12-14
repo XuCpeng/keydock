@@ -1,33 +1,124 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KeyDock · SSH</title><link rel="stylesheet" href="/app.css"><script defer src="/app.js"></script>
-</head><body>
-<header><div class="wrap bar"><div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#caff87"/><path d="M11 11v18m18-18L15 22l7 7m-3-10 10 10" stroke="#152f29" stroke-width="4" fill="none"/></svg>KeyDock</div>
-<div class="bar"><button id="lang" class="ghost">EN</button><button id="logout" class="ghost" hidden data-en="Lock">锁定</button></div></div></header>
-<main class="wrap">
-<section id="gate">
-<div class="art" aria-hidden="true"><svg viewBox="0 0 340 180" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 20h96l28 28h80l28-28h108M0 160h96l28-28h80l28 28h108M0 90h130m80 0h130" stroke-dasharray="4 4"/><g fill="#10382e" stroke="#caff87"><circle cx="170" cy="90" r="71"/><circle cx="170" cy="90" r="60"/><circle cx="43" cy="90" r="7"/><circle cx="297" cy="90" r="7"/></g><path d="M159 99a22 22 0 1 1 6-14h44v15h-12v-6h-9v6h-10v-6h-14z" stroke="#caff87" stroke-width="4" stroke-linejoin="round"/><circle cx="137" cy="86" r="4" fill="#caff87" stroke="none"/></svg></div>
-<form id="login"><div class="eyebrow">KEYDOCK / 01</div>
-<h1 data-en="SSH access console">SSH 授权管理</h1>
-<p data-en="Manage public keys here. Approve changes on your signing device.">在这里管理公钥，在可信设备上签名发布。</p>
-<label for="token" data-en="Administrator token">管理令牌</label>
-<input required type="password" id="token" autocomplete="off" placeholder="admin.token" maxlength="128">
-<button class="primary full" data-en="Unlock console →">进入控制台 →</button>
-<small data-en="Only the token from admin.token belongs here. Never enter a private key.">仅使用 admin.token 文件中的令牌。请勿输入私钥。</small>
-</form></section>
-<p id="msg" role="status" hidden></p>
-<section id="console" hidden>
-<div class="bar"><div><div class="eyebrow" id="instance"></div><h1 data-en="Access overview">授权总览</h1></div><button id="refresh" data-en="Refresh">刷新状态</button></div>
-<div id="release"></div><div id="metrics"></div>
-<div class="bar"><h2 data-en="Device grants">设备授权</h2><button class="primary" id="addKey" data-en="+ Device">＋ 添加设备</button></div>
-<p data-en="Edits save as drafts. Review fingerprints before publishing.">所有修改自动保存为草稿。签名前请核对设备指纹。</p>
-<div id="devices"></div>
-<div class="bar"><h2 data-en="Target accounts">目标账户</h2><button id="addHost" data-en="+ Account">＋ 添加账户</button></div>
-<div id="targets"></div>
-<p data-en="A receipt confirms a file write, not a login. Old keys may exist elsewhere.">回执表示节点已写入文件。请单独验证登录，并检查其他授权来源。</p>
-<details><summary data-en="Recent activity">最近操作</summary><div id="events"></div></details>
-</section>
-<dialog id="dialog"><form id="edit"><h2 id="title"></h2><div id="fields"></div><p id="problem" role="alert"></p><div class="bar"><button type="button" id="cancel" data-en="Cancel">取消</button><button class="primary" id="save" data-en="Save draft">保存草稿</button></div></form></dialog>
-</main><footer class="wrap">KeyDock · v0.1.0 &nbsp; / &nbsp; OpenSSH</footer>
-</body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KeyDock · SSH</title>
+    <link rel="stylesheet" href="/app.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 40 40">
+            <rect width="40" height="40" rx="11" fill="#caff87" />
+            <path
+              d="M11 11v18m18-18L15 22l7 7m-3-10 10 10"
+              stroke="#152f29"
+              stroke-width="4"
+              fill="none"
+            /></svg
+          >KeyDock
+        </div>
+        <div class="bar">
+          <button id="lang" class="ghost">EN</button
+          ><button id="logout" class="ghost" hidden data-en="Lock">锁定</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="gate">
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 340 180" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path
+              d="M0 20h96l28 28h80l28-28h108M0 160h96l28-28h80l28 28h108M0 90h130m80 0h130"
+              stroke-dasharray="4 4"
+            />
+            <g fill="#10382e" stroke="#caff87">
+              <circle cx="170" cy="90" r="71" />
+              <circle cx="170" cy="90" r="60" />
+              <circle cx="43" cy="90" r="7" />
+              <circle cx="297" cy="90" r="7" />
+            </g>
+            <path
+              d="M159 99a22 22 0 1 1 6-14h44v15h-12v-6h-9v6h-10v-6h-14z"
+              stroke="#caff87"
+              stroke-width="4"
+              stroke-linejoin="round"
+            />
+            <circle cx="137" cy="86" r="4" fill="#caff87" stroke="none" />
+          </svg>
+        </div>
+        <form id="login">
+          <div class="eyebrow">KEYDOCK / 01</div>
+          <h1 data-en="SSH access console">SSH 授权管理</h1>
+          <p data-en="Manage public keys here. Approve changes on your signing device.">
+            在这里管理公钥，在可信设备上签名发布。
+          </p>
+          <label for="token" data-en="Administrator token">管理令牌</label>
+          <input
+            required
+            type="password"
+            id="token"
+            autocomplete="off"
+            placeholder="admin.token"
+            maxlength="128"
+          />
+          <button class="primary full" data-en="Unlock console →">进入控制台 →</button>
+          <small data-en="Only the token from admin.token belongs here. Never enter a private key."
+            >仅使用 admin.token 文件中的令牌。请勿输入私钥。</small
+          >
+        </form>
+      </section>
+      <p id="msg" role="status" hidden></p>
+      <section id="console" hidden>
+        <div class="bar">
+          <div>
+            <div class="eyebrow" id="instance"></div>
+            <h1 data-en="Access overview">授权总览</h1>
+          </div>
+          <button id="refresh" data-en="Refresh">刷新状态</button>
+        </div>
+        <div id="release"></div>
+        <div id="metrics"></div>
+        <div class="bar">
+          <h2 data-en="Device grants">设备授权</h2>
+          <button class="primary" id="addKey" data-en="+ Device">＋ 添加设备</button>
+        </div>
+        <p data-en="Draft grants. Check the changes and verify fingerprints on the signer.">
+          以下为草稿权限，查看变更并在签名机核对设备指纹。
+        </p>
+        <label id="filter" hidden
+          ><span data-en="Filter by device or target">筛选设备或目标</span>
+          <input id="search" type="search" autocomplete="off"
+        /></label>
+        <div id="devices"></div>
+        <div class="bar">
+          <h2 data-en="Target accounts">目标账户</h2>
+          <button id="addHost" data-en="+ Account">＋ 添加账户</button>
+        </div>
+        <div id="targets"></div>
+        <p data-en="A receipt confirms a file write, not a login. Old keys may exist elsewhere.">
+          回执表示节点已写入文件。请单独验证登录，并检查其他授权来源。
+        </p>
+        <details>
+          <summary data-en="Recent activity">最近操作</summary>
+          <div id="events"></div>
+        </details>
+      </section>
+      <dialog id="dialog" aria-labelledby="title">
+        <form id="edit">
+          <h2 id="title"></h2>
+          <div id="fields"></div>
+          <p id="problem" role="alert"></p>
+          <div class="bar">
+            <button type="button" id="cancel" data-en="Cancel">取消</button
+            ><button class="primary" id="save" data-en="Save draft">保存草稿</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <footer class="wrap">KeyDock · v{{VERSION}} &nbsp; / &nbsp; OpenSSH</footer>
+  </body>
+</html>
