@@ -70,13 +70,16 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
                 # A legal target ID can also be a property of Object.prototype.
                 page.click("#addHost")
                 page.locator("#fields input").nth(0).fill("constructor")
-                page.locator("#fields input").nth(1).fill("deploy")
+                login_name = "w" * 48
+                page.locator("#fields input").nth(1).fill(login_name)
                 page.click("#save")
-                page.get_by_text("deploy @ constructor", exact=True).wait_for()
+                target = page.get_by_text(f"{login_name} @ constructor", exact=True)
+                target.wait_for()
                 with page.expect_response(url + "/v1/state"):
                     page.click("#refresh")
                 page.wait_for_selector("#refresh:enabled")
-                page.get_by_text("deploy @ constructor", exact=True).wait_for()
+                target.wait_for()
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             page.click("#logout")
             page.wait_for_selector("#login")
             assert not errors, errors
