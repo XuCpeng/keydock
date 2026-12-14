@@ -38,6 +38,8 @@ enum Command {
         #[arg(long, default_value = "127.0.0.1:8787")]
         listen: SocketAddr,
     },
+    /// Check server identity, local signing sequence and remote draft counts
+    Status { dir: PathBuf },
     /// Inspect current draft, showing exact per-account grant changes
     Review { dir: PathBuf },
     /// Sign precisely the reviewed draft and upload it
@@ -208,7 +210,7 @@ fn init(dir: &Path, url: String) -> Result<()> {
 fn owner(dir: &Path) -> Result<Owner> {
     read_json(&dir.join("owner.json"))
 }
-fn inspect(o: &Owner) -> Result<(Draft, String, bool)> {
+fn view(o: &Owner) -> Result<View> {
     let v: View = decode(
         client(&o.url)?
             .get(format!("{}/v1/state", o.url))
@@ -216,6 +218,10 @@ fn inspect(o: &Owner) -> Result<(Draft, String, bool)> {
             .send()?,
     )?;
     ensure!(v.instance == o.trust.instance, "unexpected server instance");
+    Ok(v)
+}
+fn inspect(o: &Owner) -> Result<(Draft, String, bool)> {
+    let v = view(o)?;
     let prev = o.latest.as_ref();
     let old = prev.map(|r| &r.draft.policy);
     let last = prev.map_or(0, |r| r.seq);
@@ -417,6 +423,20 @@ fn main() -> Result<()> {
             .enable_all()
             .build()?
             .block_on(server::run(&trust, &db, listen)),
+        Command::Status { dir } => {
+            let o = owner(&dir)?;
+            let v = view(&o)?;
+            println!(
+                "{} · signer v{} · relay v{} · draft #{} · {} devices · {} targets",
+                o.url,
+                o.latest.as_ref().map_or(0, |r| r.seq),
+                v.seq,
+                v.draft.revision,
+                v.draft.policy.devices.len(),
+                v.draft.policy.targets.len()
+            );
+            Ok(())
+        }
         Command::Review { dir } => inspect(&owner(&dir)?).map(|_| ()),
         Command::Publish {
             dir,

@@ -1,5 +1,9 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -26,10 +30,19 @@ jobs:
           python3 -m venv /tmp/kd-browser
           /tmp/kd-browser/bin/pip install playwright==1.60.0
           CHROMIUM=$(which google-chrome) /tmp/kd-browser/bin/python tests/browser.py
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Container smoke
         run: |
-          target/release/keydock init /tmp/kd-owner http://127.0.0.1:8787
-          install -m 644 /tmp/kd-owner/trust.json trust.json
-          docker compose up -d --build
+          docker compose build
+          mkdir /tmp/kd-owner
+          docker run --rm --user "$(id -u):$(id -g)" -v /tmp/kd-owner:/work "$(docker compose config --images)" init /work/owner http://127.0.0.1:8787
+          install -m 644 /tmp/kd-owner/owner/trust.json trust.json
+          docker compose up -d
           curl --fail --retry 8 --retry-connrefused http://127.0.0.1:8787/healthz
           docker compose down -v
