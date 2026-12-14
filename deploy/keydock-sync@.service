@@ -1,0 +1,23 @@
+[Unit]
+Description=Reconcile KeyDock keys for %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=keydock-sync
+Group=keydock-sync
+ExecStart=/usr/local/bin/keydock sync /etc/keydock/nodes/%i.json /etc/keydock/authorized_keys/%i
+TimeoutStartSec=60
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/keydock/authorized_keys
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077

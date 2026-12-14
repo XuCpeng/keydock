@@ -1,0 +1,30 @@
+[package]
+name = "keydock"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.86"
+publish = false
+license = "Apache-2.0"
+description = "Self-hosted signed SSH public key distribution for OpenSSH"
+repository = "https://github.com/XuCpeng/keydock"
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+base64 = "0.22"
+clap = { version = "4", features = ["derive"] }
+ed25519-dalek = "2.2"
+fs2 = "0.4"
+getrandom = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "blocking", "json"] }
+rusqlite = {version = "0.37", features=["bundled"]}
+serde = {version="1",features=["derive"]}
+serde_json = "1"
+sha2 = "0.10"
+subtle = "2"
+tempfile = "3"
+tokio = {version="1", features=["rt-multi-thread","net","macros","signal"]}
+
+[profile.release]
+strip = true
+lto = "thin"

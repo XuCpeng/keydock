@@ -1,0 +1,7 @@
+*
+!src
+!src/**
+!web
+!web/**
+!Cargo.toml
+!Cargo.lock

@@ -1,0 +1,35 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: rustup toolchain install 1.86.0 --profile minimal --component rustfmt,clippy && rustup override set 1.86.0
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: OpenSSH integration
+        run: |
+          if ! test -x /usr/sbin/sshd; then sudo apt-get update && sudo apt-get install -y openssh-server; fi
+          sudo install -d -m 755 /run/sshd
+          cargo build --release --locked
+          python3 tests/e2e.py target/release/keydock
+      - name: Browser integration
+        run: |
+          python3 -m venv /tmp/kd-browser
+          /tmp/kd-browser/bin/pip install playwright==1.60.0
+          CHROMIUM=$(which google-chrome) /tmp/kd-browser/bin/python tests/browser.py
+      - name: Container smoke
+        run: |
+          target/release/keydock init /tmp/kd-owner http://127.0.0.1:8787
+          install -m 644 /tmp/kd-owner/trust.json trust.json
+          docker compose up -d --build
+          curl --fail --retry 8 --retry-connrefused http://127.0.0.1:8787/healthz
+          docker compose down -v

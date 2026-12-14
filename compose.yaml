@@ -1,0 +1,13 @@
+services:
+  keydock:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports: ["127.0.0.1:8787:8787"]
+    volumes:
+      - ./trust.json:/trust.json:ro
+      - data:/data
+volumes:
+  data:

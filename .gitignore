@@ -1,0 +1,14 @@
+/target/
+/state/
+/owner/
+/private/
+/*.db*
+*.key
+*.token
+*.pem
+.env*
+.DS_Store
+/trust.json
+/node*.json
+*.sqlite*
+__pycache__/

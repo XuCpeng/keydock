@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh KeyDock keys for %i
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=5min
+RandomizedDelaySec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
